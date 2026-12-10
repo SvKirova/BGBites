@@ -1,0 +1,21 @@
+{
+  "images" : [
+    {
+      "filename" : "522a89b1-31b6-4bdd-b85d-615f2d94e124_removalai_preview.png",
+      "idiom" : "universal",
+      "scale" : "1x"
+    },
+    {
+      "idiom" : "universal",
+      "scale" : "2x"
+    },
+    {
+      "idiom" : "universal",
+      "scale" : "3x"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

@@ -7,8 +7,6 @@ struct WelcomeView: View {
                 Color.bgPink.ignoresSafeArea()
 
                 VStack(spacing: 0) {
-
-                    // Title + subtitle
                     VStack(spacing: 6) {
                         Text("BG Bites")
                             .font(.custom("VampiroOne-Regular", size: 34))
@@ -19,7 +17,6 @@ struct WelcomeView: View {
                     .foregroundStyle(.bgBrown)
                     .padding(.top, 40)
 
-                    // Photo
                     Color.clear
                         .frame(height: 278)
                         .overlay(
@@ -32,7 +29,6 @@ struct WelcomeView: View {
                         .padding(.horizontal, 48)
                         .padding(.top, 40)
 
-                    // Text under the photo
                     Text("Discover traditional Bulgarian recipes and find your next favourite dish.")
                         .font(.custom("Poppins-Medium", size: 17))
                         .tracking(1)
@@ -45,7 +41,6 @@ struct WelcomeView: View {
 
                     Spacer()
 
-                    // Buttons
                     VStack(spacing: 22) {
                         NavigationLink {
                             LoginView()

@@ -1,36 +1,54 @@
 import Foundation
+import FirebaseFirestore
 
-enum RecipeCategory: String, CaseIterable {
+enum RecipeCategory: String, Codable, CaseIterable {
     case soups = "Soups"
     case salads = "Salads"
     case mainDishes = "Main Dishes"
     case desserts = "Desserts"
 
-    var badge: String {
+    var badgeText: String {
         switch self {
-        case .soups: "SOUP"
-        case .salads: "SALAD"
-        case .mainDishes: "MAIN DISH"
-        case .desserts: "DESSERT"
+        case .soups: return "SOUP"
+        case .salads: return "SALAD"
+        case .mainDishes: return "MAIN DISH"
+        case .desserts: return "DESSERT"
+        }
+    }
+
+    var singularName: String {
+        switch self {
+        case .soups: return "Soup"
+        case .salads: return "Salad"
+        case .mainDishes: return "Main dish"
+        case .desserts: return "Dessert"
         }
     }
 }
 
-struct Ingredient: Identifiable {
-    let id = UUID()
-    let name: String
-    let amount: String
+struct Ingredient: Codable, Hashable {
+    var name: String
+    var amount: String
 }
 
-struct Recipe: Identifiable {
-    let id = UUID()
-    let name: String
-    let category: RecipeCategory
-    let time: String
-    let difficulty: String
-    let image: String
-    var servings: Int = 4
-    var ingredients: [Ingredient] = []
-    var steps: [String] = []
-    var tip: String? = nil
+struct Recipe: Codable, Identifiable, Hashable {
+    @DocumentID var id: String?
+    var name: String
+    var bulgarianName: String
+    var category: RecipeCategory
+    var prepTime: String
+    var difficulty: String
+    var servings: Int
+    var isRecipeOfTheDay: Bool
+    var isPopular: Bool
+    var imageName: String
+    var audioName: String
+    var youtubeUrl: String
+    var ingredients: [Ingredient]
+    var steps: [String]
+    var tip: String
+
+    var stableId: String {
+        id ?? imageName
+    }
 }
