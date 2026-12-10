@@ -1,15 +1,17 @@
 import SwiftUI
 
 struct RegisterView: View {
+    @Environment(AuthViewModel.self) private var auth
+
     @State private var fullName = ""
     @State private var email = ""
     @State private var password = ""
     @State private var confirmPassword = ""
 
     private var isFormValid: Bool {
-        !fullName.isEmpty
-        && !email.isEmpty
-        && !password.isEmpty
+        !fullName.trimmingCharacters(in: .whitespaces).isEmpty
+        && email.contains("@")
+        && password.count >= 6
         && password == confirmPassword
     }
 
@@ -35,7 +37,7 @@ struct RegisterView: View {
                     )
                     AppTextField(
                         title: "Password",
-                        placeholder: "Create a password",
+                        placeholder: "Create a password (min. 6 characters)",
                         text: $password,
                         isSecure: true
                     )
@@ -48,8 +50,21 @@ struct RegisterView: View {
                 }
                 .padding(.top, 16)
 
-                Button("Create Account") {
-                    // register logic comes later
+                if auth.errorMessage != nil {
+                    Text("Could not create account. Please check your details and try again.")
+                        .font(.custom("Poppins-Regular", size: 14))
+                        .foregroundStyle(.red)
+                        .multilineTextAlignment(.center)
+                }
+
+                Button(auth.isLoading ? "Creating..." : "Create Account") {
+                    Task {
+                        await auth.register(
+                            name: fullName.trimmingCharacters(in: .whitespaces),
+                            email: email.trimmingCharacters(in: .whitespaces),
+                            password: password
+                        )
+                    }
                 }
                 .buttonStyle(
                     PrimaryButtonStyle(
@@ -57,7 +72,7 @@ struct RegisterView: View {
                         textColor: .white
                     )
                 )
-                .disabled(!isFormValid)
+                .disabled(!isFormValid || auth.isLoading)
                 .padding(.top, 24)
 
                 HStack(spacing: 4) {
@@ -79,6 +94,7 @@ struct RegisterView: View {
         .scrollBounceBehavior(.basedOnSize)
         .background(Color.bgPink.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
+        .onAppear { auth.errorMessage = nil }
     }
 }
 
@@ -86,4 +102,5 @@ struct RegisterView: View {
     NavigationStack {
         RegisterView()
     }
+    .environment(AuthViewModel())
 }

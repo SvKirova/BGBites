@@ -1,7 +1,10 @@
 import SwiftUI
 
 struct HomeView: View {
-    
+    @Environment(AuthViewModel.self) private var auth
+
+    var onExploreAll: () -> Void = {}
+
     // My initial construction of the view with sample data
     private struct Recipe: Identifiable {
         let id = UUID()
@@ -10,37 +13,36 @@ struct HomeView: View {
         let time: String
         let image: String
     }
-    
+
     private let categories = ["All", "Soups", "Salads", "Main Dishes", "Desserts"]
-    
+
     private let popular = [
         Recipe(name: "Tarator", category: "Soup", time: "15 min", image: "tarator"),
         Recipe(name: "Shopska salad", category: "Salad", time: "10 min", image: "shopska"),
         Recipe(name: "Moussaka", category: "Main dishes", time: "40 min", image: "moussaka")
     ]
-    
+
     @State private var selectedCategory = "All"
-    @State private var selectedTab = 0
-    
+
     var body: some View {
         ZStack(alignment: .bottom) {
             Color.bgPink.ignoresSafeArea()
-            
+
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 0) {
-                    
+
                     // Header
                     HStack(alignment: .top) {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Good morning, Pavel")
-                                .font(.custom("Poppins-Regular",size: 15))
+                            Text(auth.displayName.isEmpty ? "Good morning" : "Good morning, \(auth.displayName)")
+                                .font(.custom("Poppins-Regular", size: 15))
                             Text("Let's cook!")
                                 .font(.custom("VampiroOne-Regular", size: 34))
                         }
                         .foregroundColor(.bgBrown)
-                        
+
                         Spacer()
-                        
+
                         Image("logo")
                             .resizable()
                             .scaledToFit()
@@ -51,7 +53,7 @@ struct HomeView: View {
                     }
                     .padding(.horizontal, 20)
                     .padding(.top, 20)
-                    
+
                     // Recipe of the day
                     Text("Recipe of the day")
                         .font(.custom("Poppins-Medium", size: 20))
@@ -59,10 +61,10 @@ struct HomeView: View {
                         .padding(.horizontal, 20)
                         .padding(.top, 10)
                         .padding(.bottom, 10)
-                    
+
                     ZStack(alignment: .leading) {
                         RoundedRectangle(cornerRadius: 24).fill(.bgBlush)
-                        
+
                         VStack(alignment: .leading, spacing: 8) {
                             Text("BREAKFAST")
                                 .font(.custom("Poppins-SemiBold", size: 12))
@@ -70,10 +72,10 @@ struct HomeView: View {
                                 .padding(.horizontal, 12)
                                 .padding(.vertical, 5)
                                 .background(Capsule().fill(.bgBrown))
-                            
+
                             Text("Banitsa")
                                 .font(.custom("Poppins-SemiBold", size: 20))
-                            
+
                             HStack(spacing: 6) {
                                 Image(systemName: "clock")
                                 Text("1 h 15 min  ·  Easy")
@@ -83,7 +85,7 @@ struct HomeView: View {
                         .foregroundColor(.bgBrown)
                         .padding(.leading, 20)
                         .padding(.top, 50)
-                        
+
                         HStack {
                             Spacer()
                             Image("banitsa")
@@ -97,7 +99,7 @@ struct HomeView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 24))
                     .shadow(color: .black.opacity(0.2), radius: 8, y: 4)
                     .padding(.horizontal, 20)
-                    
+
                     // Category chips
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 10) {
@@ -119,20 +121,20 @@ struct HomeView: View {
                         .padding(.horizontal, 20)
                     }
                     .padding(.top, 36)
-                    
+
                     // Popular recipes
                     HStack {
                         Text("Popular recipes")
                             .font(.custom("Poppins-SemiBold", size: 20))
                         Spacer()
-                        Button("Explore all") {}
+                        Button("Explore all") { onExploreAll() }
                             .font(.custom("Poppins-SemiBold", size: 15))
                     }
                     .foregroundColor(.bgBrown)
                     .padding(.horizontal, 20)
                     .padding(.top, 28)
                     .padding(.bottom, 16)
-                    
+
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 20) {
                             ForEach(popular) { recipe in
@@ -146,7 +148,7 @@ struct HomeView: View {
                                     }
                                     .frame(width: 160, height: 156)
                                     .clipped()
-                                    
+
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(recipe.name)
                                             .font(.system(size: 16, weight: .medium, design: .rounded))
@@ -169,12 +171,11 @@ struct HomeView: View {
                 }
                 .padding(.bottom, 120)
             }
-            
-            TabBar(selectedTab: $selectedTab)
         }
     }
 }
 
 #Preview {
     HomeView()
+        .environment(AuthViewModel())
 }

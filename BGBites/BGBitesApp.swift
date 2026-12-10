@@ -1,17 +1,25 @@
-//
-//  BGBitesApp.swift
-//  BGBites
-//
-//  Created by Svetlozara Kirova on 7.11.26.
-//
-
 import SwiftUI
+import FirebaseCore
 
 @main
 struct BGBitesApp: App {
+    @State private var auth: AuthViewModel
+
+    init() {
+        FirebaseApp.configure()
+        _auth = State(initialValue: AuthViewModel())
+    }
+
     var body: some Scene {
         WindowGroup {
-            WelcomeView()
+            Group {
+                if auth.user != nil {
+                    MainTabView()
+                } else {
+                    WelcomeView()
+                }
+            }
+            .environment(auth)
         }
     }
 }
